@@ -81,7 +81,9 @@ em { font-style: italic; color: var(--text); }
 
 .skip {
   position: absolute;
-  left: 12px; top: -60px;
+  /* Moved up by its own height, not a fixed distance, so it stays hidden at any text size. */
+  left: 12px; top: 12px;
+  transform: translateY(calc(-100% - 24px));
   z-index: 100;
   background: var(--accent);
   color: var(--accent-ink);
@@ -90,7 +92,7 @@ em { font-style: italic; color: var(--text); }
   font-weight: 600;
   text-decoration: none;
 }
-.skip:focus { top: 12px; }
+.skip:focus { transform: none; }
 
 /* ---------- Type ---------- */
 
@@ -126,6 +128,7 @@ h4 {
   color: var(--dim);
 }
 p { color: var(--muted); text-wrap: pretty; }
+.nowrap { white-space: nowrap; }
 
 .grad {
   background: linear-gradient(95deg, var(--accent) 0%, var(--accent-2) 100%);
@@ -286,9 +289,11 @@ p { color: var(--muted); text-wrap: pretty; }
 .nav__cta-mobile { display: none; }
 .nav__toggle { display: none; }
 
-/* 1020px, not 940px like the page sections: with the optional "Book a call" link the full
-   menu needs that much room to stay on one line. */
-@media (max-width: 1020px) {
+/* 63.75em is 1020px at the usual text size. Wider than the 940px used by the page sections
+   because, with the optional "Book a call" link, the full menu needs that much room to stay on
+   one line. Written in em so that visitors who have set a larger default text size get the menu
+   button sooner, instead of a header that runs off the edge of the window. */
+@media (max-width: 63.75em) {
   .nav__cta { display: none; }
   .nav__toggle {
     display: grid;
@@ -329,6 +334,8 @@ p { color: var(--muted); text-wrap: pretty; }
     max-height: calc(100dvh - var(--nav-h) - 8px);
     overflow-y: auto;
     overscroll-behavior: contain;
+    /* keeps the keyboard focus ring of the first and last item inside the scrolling area */
+    scroll-padding-block: 8px;
     display: none;
   }
   .nav__links.is-open { display: flex; }
@@ -605,6 +612,8 @@ p { color: var(--muted); text-wrap: pretty; }
    beat the global [hidden] rule further down. */
 .no-js .panel[hidden] { display: grid !important; }
 .no-js .panel + .panel { margin-top: 20px; }
+.no-js .tabs { grid-template-columns: 1fr; }
+.no-js .tabs__list { display: none; }
 .js .panel:not([hidden]) { animation: fade-up 0.35s ease both; }
 @keyframes fade-up {
   from { opacity: 0; transform: translateY(8px); }
@@ -721,6 +730,9 @@ p { color: var(--muted); text-wrap: pretty; }
 /* With a mouse there is no way to swipe the chip row sideways, so the chips wrap onto extra lines. */
 @media (max-width: 1040px) and (hover: hover) and (pointer: fine) {
   .tabs__list { flex-wrap: wrap; overflow-x: visible; }
+  /* In a very narrow window a chip wider than the row wraps its own text instead of pushing
+     the page sideways. */
+  .tab { max-width: 100%; white-space: normal; text-align: left; }
 }
 @media (max-width: 760px) {
   .panel { grid-template-columns: 1fr; }
@@ -798,6 +810,9 @@ p { color: var(--muted); text-wrap: pretty; }
   text-transform: uppercase;
   color: var(--accent);
 }
+/* Summaries break their lines the same way as the quotations beside them. */
+.evidence .plain,
+.quote .plain { text-wrap: wrap; }
 .quote blockquote,
 .quote .plain {
   color: var(--text);
@@ -1005,6 +1020,10 @@ input[type="range"]::-moz-range-thumb {
 .calc__result > div { flex: 1 1 calc(50% - 9px); min-width: max-content; }
 .calc__label {
   display: block;
+  /* The caption may wrap onto two lines: only the figure under it decides how wide the box
+     must be (zero width for that sum, then stretched back to the full box). */
+  width: 0;
+  min-width: 100%;
   font-family: var(--mono);
   font-size: 0.7rem;
   letter-spacing: 0.1em;
@@ -1252,7 +1271,10 @@ input[type="range"]::-moz-range-thumb {
   .js .reveal { opacity: 1 !important; transform: none !important; }
   .nav { position: absolute; }
   .grad { background: none; -webkit-text-fill-color: currentColor; color: inherit; }
-  .panel[hidden] { display: grid !important; margin-top: 20px; }
+  .panel[hidden] { display: grid !important; }
+  .panel + .panel { margin-top: 20px; }
+  /* A page printed straight after loading would catch the first panel mid fade-in. */
+  .panel { animation: none !important; }
 }
 
 /* ---------- Windows high-contrast mode ---------- */

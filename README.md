@@ -50,7 +50,8 @@ asking visitors to email instead.
 
 ## Things to edit
 
-- **Contact email** – search `public/` for `hello@labmise.co.uk` and replace every occurrence.
+- **Contact email** – search `public/` and `src/worker.js` for `hello@labmise.co.uk` and replace
+  every occurrence.
 - **Booking** – paste your Cal.com or Calendly link into `data-booking-url` on the `#book`
   section of `public/index.html`. The section and its "Book a call" links stay hidden until then.
 - **Client testimonials** – in the "In place of testimonials" section, copy one of the

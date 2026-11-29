@@ -30,12 +30,11 @@
   });
   var menuOpen = function () { return toggle.getAttribute('aria-expanded') === 'true'; };
   // Close the menu when the visitor taps or tabs to anything outside it (the logo, the page).
-  document.addEventListener('click', function (e) {
+  var leftMenu = function (e) {
     if (menuOpen() && !links.contains(e.target) && !toggle.contains(e.target)) setMenu(false);
-  });
-  document.addEventListener('focusin', function (e) {
-    if (menuOpen() && !nav.contains(e.target)) setMenu(false);
-  });
+  };
+  document.addEventListener('click', leftMenu);
+  document.addEventListener('focusin', leftMenu);
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape' || !menuOpen()) return;
     var focusInMenu = links.contains(document.activeElement);
@@ -111,9 +110,10 @@
       if (focus) tab.focus();
       showChip(tab, true);
       // The tab list stays pinned while a long panel scrolls past. If the new panel would start
-      // above the header, bring its title back into view.
+      // above the header, bring the whole block back, so the panel's title and the tab that was
+      // just chosen (which sits above the panel on small screens) are both in view.
       if (shown && shown.getBoundingClientRect().top < nav.offsetHeight) {
-        shown.scrollIntoView({ block: 'start' });
+        root.scrollIntoView({ block: 'start' });
       }
     }
 
@@ -173,12 +173,14 @@
     };
 
     // The figures shown are the same whole numbers the formula line prints, so the line
-    // multiplies out to the totals above it.
+    // multiplies out to the totals above it. With a rate in pence the total can fall between
+    // two pounds; it is shown rounded, and the line then says "≈" instead of "=".
     var update = function () {
       var p = Math.round(num(people, 0, 100000)), m = Math.round(num(mins, 5, 90)), d = Math.round(num(days, 0, 366));
       var r = Math.round(num(rate, 0, 10000) * 100) / 100;
       var hours = Math.round(p * m * d / 60);
       var value = hours * r;
+      var wholePounds = Math.round(value * 100) % 100 === 0;
       minsOut.textContent = m;
       mins.setAttribute('aria-valuetext', m + ' minutes');
       mins.style.setProperty('--fill', ((m - 5) / (90 - 5) * 100) + '%');
@@ -187,7 +189,7 @@
       formula.textContent = int.format(p) + (p === 1 ? ' person' : ' people') + ' × ' + m + ' min × ' +
         int.format(d) + (d === 1 ? ' day' : ' days') + ' ÷ 60 = ' +
         int.format(hours) + (hours === 1 ? ' hour' : ' hours') + ' × ' +
-        (r % 1 ? gbpPence.format(r) : gbp.format(r)) + ' = ' + gbp.format(value);
+        (r % 1 ? gbpPence.format(r) : gbp.format(r)) + (wholePounds ? ' = ' : ' ≈ ') + gbp.format(value);
     };
     calc.addEventListener('input', update);
     calc.addEventListener('submit', function (e) { e.preventDefault(); });

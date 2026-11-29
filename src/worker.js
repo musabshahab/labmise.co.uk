@@ -4,6 +4,9 @@
 
 const MAX = { name: 120, company: 160, email: 254, message: 5000 };
 const EMAIL_RE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
+// The address visitors are pointed to when the form cannot send. Keep it the same as the one
+// shown on the site (public/index.html).
+const PUBLIC_EMAIL = 'hello@labmise.co.uk';
 
 const json = (status, body) =>
   new Response(JSON.stringify(body), {
@@ -21,6 +24,12 @@ const clean = (value, max) =>
 // Only the fixed messages in this file are ever shown: nothing the visitor typed is echoed.
 const wantsPage = (request) => (request.headers.get('accept') || '').includes('text/html');
 
+// Plainer wording for the two technical replies when they are shown to a visitor as a page.
+const PAGE_ERRORS = {
+  403: 'Please send the form from the LABMISE website.',
+  405: 'This address only accepts the contact form.',
+};
+
 const page = (status, ok, message) =>
   new Response(
     `<!doctype html>
@@ -32,7 +41,7 @@ const page = (status, ok, message) =>
 <title>${ok ? 'Message sent' : 'Message not sent'} — LABMISE</title>
 <style>
   body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box;
-    background: #06070a; color: #eef0f4; font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    background: #06070a; color: #eef0f4; font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
   main { max-width: 34rem; }
   h1 { margin: 0 0 12px; font-size: 1.8rem; line-height: 1.15; }
   p { margin: 0 0 20px; color: #a2a9b6; }
@@ -42,7 +51,8 @@ const page = (status, ok, message) =>
 <body>
 <main>
   <h1>${ok ? 'Thank you.' : 'Your message was not sent.'}</h1>
-  <p>${message}</p>
+  <p>${message}</p>${ok ? '' : `
+  <p>You can also write to <a href="mailto:${PUBLIC_EMAIL}">${PUBLIC_EMAIL}</a>.</p>`}
   <p><a href="/#contact">${ok ? 'Back to the LABMISE site' : 'Back to the contact form'}</a></p>
 </main>
 </body>
@@ -133,10 +143,15 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/api/contact') {
+      // A browser that merely opens this address (rather than sending the form) goes to the form.
+      if (request.method === 'GET' && wantsPage(request)) {
+        return Response.redirect(new URL('/#contact', url).href, 302);
+      }
       const res = await handleContact(request, env);
       if (!wantsPage(request)) return res;
       const body = await res.json();
-      return page(res.status, body.ok === true, body.ok ? 'Your message has been sent. We’ll reply by email.' : body.error);
+      const ok = body.ok === true;
+      return page(res.status, ok, ok ? 'Your message has been sent. We’ll reply by email.' : PAGE_ERRORS[res.status] || body.error);
     }
     // Anything else that is not a file in ./public: let the asset server answer (404).
     return env.ASSETS.fetch(request);
