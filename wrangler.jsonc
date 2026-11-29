@@ -13,7 +13,16 @@
     // Address the enquiry email is sent FROM. Must be on a domain set up for email in Cloudflare.
     "CONTACT_FROM": "website@labmise.co.uk"
   },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Previews: Cloudflare builds a throwaway copy of the site for every pull request, so a
+  // change can be looked at before it is merged. Previews do not inherit the settings above.
+  // They are deliberately given no email binding and no CONTACT_TO secret, so the contact
+  // form on a preview answers "not set up yet" and can never send a real email.
+  "previews": {
+    "vars": {
+      "CONTACT_FROM": "website@labmise.co.uk"
+    }
+  }
   // Secrets (set in the Cloudflare dashboard, not here):
   //   CONTACT_TO        – inbox that receives enquiries (a verified destination address)
   //   TURNSTILE_SECRET  – optional; enables the Turnstile spam check
