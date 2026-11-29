@@ -14,8 +14,17 @@ JavaScript in `public/`; a small Worker in `src/worker.js` handles the contact f
 
 ## Deploying
 
-Cloudflare builds and deploys from GitHub on every push. Leave the build command empty; the
-deploy command is `npx wrangler deploy`.
+Cloudflare builds and deploys the live site from the `main` branch. Leave the build command
+empty; the deploy command is `npx wrangler deploy`.
+
+- **Production branch must be `main`.** In Cloudflare: Worker → Settings → Build → Branch
+  control. Cloudflare picks the repository's default branch when a repo is first connected,
+  so check this if the repo is ever reconnected.
+- **If a merge does not appear on the live site** within a couple of minutes: Worker →
+  Deployments → View Build History. A build for the merge should be listed. If none is,
+  Cloudflare is not receiving pushes from GitHub; check that the "Cloudflare Workers and
+  Pages" GitHub App has access to this repository (GitHub → Settings → Applications).
+  To publish in the meantime, use Retry build on the latest entry.
 
 ## Cloudflare settings the contact form needs
 
