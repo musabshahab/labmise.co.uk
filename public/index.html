@@ -32,11 +32,12 @@
   }
   </script>
 </head>
-<body>
+<!-- id="top" lives on <body>, not the fixed header: a link to a fixed element scrolls nowhere. -->
+<body id="top">
   <a class="skip" href="#main">Skip to content</a>
 
   <!-- ============ NAV ============ -->
-  <header class="nav" id="top">
+  <header class="nav">
     <div class="nav__inner">
       <a class="logo" href="#top" aria-label="LABMISE home">
         <svg class="logo__mark" viewBox="0 0 32 32" aria-hidden="true">
