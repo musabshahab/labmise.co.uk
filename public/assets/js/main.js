@@ -113,12 +113,19 @@
       // above the header, bring the whole block back, so the panel's title and the tab that was
       // just chosen (which sits above the panel on small screens) are both in view.
       if (shown && shown.getBoundingClientRect().top < nav.offsetHeight) {
-        // Where the bottom of the chosen tab would be once the block starts just under the header.
-        var tabBottom = tab.getBoundingClientRect().bottom - root.getBoundingClientRect().top + nav.offsetHeight + 16;
-        // In a very short window the rows of wrapped chips can push it below the fold: bring the
-        // chip itself to the top instead. (Chip layout only: the side list is taller than a panel.)
-        var target = chipRow && chipRow.matches && tabBottom > window.innerHeight ? tab : root;
-        target.scrollIntoView({ block: 'start' });
+        // Scrolled-to things land just under the header (the page's scroll-padding-top).
+        var under = nav.offsetHeight + 16;
+        // Where the bottom of the chosen tab would be once the block starts there.
+        var tabBottom = tab.getBoundingClientRect().bottom - root.getBoundingClientRect().top + under;
+        if (chipRow && chipRow.matches && tabBottom > window.innerHeight) {
+          // In a very short window the rows of wrapped chips push the chosen one below the fold:
+          // bring the chip itself to the top instead. (Chip layout only: the side list is taller
+          // than a panel.) Up and down only, so a chip wider than the window cannot pull the
+          // page sideways.
+          window.scrollBy(0, tab.getBoundingClientRect().top - under);
+        } else {
+          root.scrollIntoView({ block: 'start' });
+        }
       }
     }
 
@@ -247,7 +254,7 @@
               form.reset();
               setNote('Thanks — your message has been sent. We’ll reply by email.', 'ok');
             } else {
-              setNote((data.error || 'Something went wrong.') + ' You can also write to ' + fallbackEmail + '.', 'error');
+              setNote((data.error || 'Something went wrong.') + ' Our email address is ' + fallbackEmail + '.', 'error');
             }
           });
         })

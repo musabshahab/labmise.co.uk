@@ -816,10 +816,10 @@ p { color: var(--muted); text-wrap: pretty; }
 /* Summaries break their lines the same way as the quotations beside them. */
 .evidence .plain,
 .quote .plain { text-wrap: wrap; }
-/* The small labels too: one that needs two lines keeps its first line full, and only
-   "· our summary" moves down. */
-.evidence__tag,
-.quote__tag { text-wrap: wrap; }
+/* So do the small labels that end in "· our summary": one that needs two lines keeps its
+   first line full, and only "· our summary" moves down. */
+.evidence__tag:has(.nowrap),
+.quote__tag:has(.nowrap) { text-wrap: wrap; }
 .quote blockquote,
 .quote .plain {
   color: var(--text);
