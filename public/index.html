@@ -48,6 +48,10 @@
         <span class="logo__word">LABMISE</span>
       </a>
 
+      <!-- The menu button comes before the menu so that Tab moves from the button into the open menu. -->
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
+        <span></span><span></span>
+      </button>
       <nav class="nav__links" id="nav-links" aria-label="Main">
         <a href="#automations">Automations</a>
         <a href="#evidence">Evidence</a>
@@ -59,9 +63,6 @@
       </nav>
 
       <a class="btn btn--primary btn--sm nav__cta" href="#contact">Free consultation</a>
-      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
-        <span></span><span></span>
-      </button>
     </div>
   </header>
 
@@ -188,7 +189,7 @@
                 <p class="evidence__num">15%</p>
                 <p class="evidence__what">more issues resolved per hour</p>
                 <blockquote>“Access to AI assistance increases worker productivity, as measured by issues resolved per hour, by 15% on average, with substantial heterogeneity across workers.”</blockquote>
-                <p class="evidence__cite">Brynjolfsson, Li &amp; Raymond, <cite>Generative AI at Work</cite>, Quarterly Journal of Economics, 2025 <a class="ref" href="#src-1">1</a></p>
+                <p class="evidence__cite">Brynjolfsson, Li &amp; Raymond, <cite>Generative AI at Work</cite>, Quarterly Journal of Economics, 2025 <a class="ref" href="#src-1" aria-label="Source 1">1</a></p>
                 <p class="evidence__caveat"><strong>Worth knowing:</strong> the gains were uneven. The earlier working paper reported a 34% improvement for novice and lower-skilled agents, while the most experienced agents gained little.</p>
               </aside>
             </article>
@@ -213,7 +214,7 @@
                 <p class="evidence__num">40%</p>
                 <p class="evidence__what">less time on writing tasks</p>
                 <blockquote>“Access to the assistive chatbot ChatGPT decreased the time it took workers to complete the tasks by 40 percent, and output quality rose by 18 percent.”</blockquote>
-                <p class="evidence__cite">MIT News, summarising Noy &amp; Zhang, <cite>Science</cite>, 2023 <a class="ref" href="#src-2">2</a></p>
+                <p class="evidence__cite">MIT News, summarising Noy &amp; Zhang, <cite>Science</cite>, 2023 <a class="ref" href="#src-2" aria-label="Source 2">2</a></p>
                 <p class="evidence__caveat"><strong>Worth knowing:</strong> the tasks were short, self-contained pieces of 20–30 minutes. Work that needs careful fact-checking will see smaller gains.</p>
               </aside>
             </article>
@@ -238,7 +239,7 @@
                 <p class="evidence__num">26 min</p>
                 <p class="evidence__what">saved per person, per day</p>
                 <blockquote>“Trial participants saved an average of 26 minutes a day when using M365 Copilot.”</blockquote>
-                <p class="evidence__cite">Government Digital Service, <cite>Microsoft 365 Copilot Experiment: Cross-Government Findings Report</cite>, 2025 <a class="ref" href="#src-3">3</a></p>
+                <p class="evidence__cite">Government Digital Service, <cite>Microsoft 365 Copilot Experiment: Cross-Government Findings Report</cite>, 2025 <a class="ref" href="#src-3" aria-label="Source 3">3</a></p>
                 <p class="evidence__caveat"><strong>Worth knowing:</strong> savings were self-reported, and 17% of users noticed no clear time saving at all. More than a third saved over half an hour a day.</p>
               </aside>
             </article>
@@ -259,12 +260,12 @@
                 <p>Lower cost per invoice and far shorter cycle times, which also means fewer late-payment problems and a clearer view of cash going out.</p>
               </div>
               <aside class="evidence" aria-label="Research evidence">
-                <p class="evidence__tag">Industry benchmark · accounts payable</p>
+                <p class="evidence__tag">Industry benchmark · accounts payable <span class="nowrap">· our summary</span></p>
                 <p class="evidence__num">$2.78</p>
-                <p class="evidence__what">per invoice at the most automated teams, versus $12.88 elsewhere</p>
-                <blockquote class="plain">The best-performing accounts-payable teams process an invoice in 3.1 days for $2.78. Everyone else averages 17.4 days and $12.88.</blockquote>
-                <p class="evidence__cite">Ardent Partners, <cite>AP Metrics that Matter in 2025</cite>, as reported by ERP Today <a class="ref" href="#src-4">4</a></p>
-                <p class="evidence__caveat"><strong>Worth knowing:</strong> this is a US benchmark comparing teams by how automated they are overall, not a controlled trial of AI. It shows the size of the gap, not a guaranteed result.</p>
+                <p class="evidence__what">per invoice at best-in-class teams, versus $12.88 elsewhere</p>
+                <p class="plain">The best-performing accounts-payable teams process an invoice in 3.1 days for $2.78. Everyone else averages 17.4 days and $12.88.</p>
+                <p class="evidence__cite">Ardent Partners, <cite>AP Metrics that Matter in 2025</cite>, as reported by ERP Today <a class="ref" href="#src-4" aria-label="Source 4">4</a></p>
+                <p class="evidence__caveat"><strong>Worth knowing:</strong> this is an industry benchmark comparing the best-performing accounts-payable teams with everyone else, not a controlled trial of AI. It shows the size of the gap, not a guaranteed result.</p>
               </aside>
             </article>
 
@@ -288,7 +289,7 @@
                 <p class="evidence__num">75,000</p>
                 <p class="evidence__what">days of manual analysis a year</p>
                 <blockquote>“Across the 500 consultations the government runs annually, the tool could help save officials from around 75,000 days of analysis every year, which costs the government £20 million in staffing costs.”</blockquote>
-                <p class="evidence__cite">Department for Science, Innovation and Technology, press release, 14 May 2025 <a class="ref" href="#src-5">5</a></p>
+                <p class="evidence__cite">Department for Science, Innovation and Technology, press release, 14 May 2025 <a class="ref" href="#src-5" aria-label="Source 5">5</a></p>
                 <p class="evidence__caveat"><strong>Worth knowing:</strong> this is the government’s own estimate for a tool that was still being trialled, not an audited saving.</p>
               </aside>
             </article>
@@ -313,8 +314,8 @@
                 <p class="evidence__num">55.8%</p>
                 <p class="evidence__what">faster on a defined coding task</p>
                 <blockquote>“The treatment group, with access to the AI pair programmer, completed the task 55.8% faster than the control group.”</blockquote>
-                <p class="evidence__cite">Peng, Kalliamvakou, Cihon &amp; Demirer, 2023 <a class="ref" href="#src-6">6</a></p>
-                <p class="evidence__caveat evidence__caveat--warn"><strong>The counterpoint:</strong> a 2025 randomised trial of 16 experienced open-source developers working in their own mature projects found AI tools made them 19% <em>slower</em> <a class="ref" href="#src-7">7</a>. Context decides the result.</p>
+                <p class="evidence__cite">Peng, Kalliamvakou, Cihon &amp; Demirer, 2023 <a class="ref" href="#src-6" aria-label="Source 6">6</a></p>
+                <p class="evidence__caveat evidence__caveat--warn"><strong>The counterpoint:</strong> a 2025 randomised trial of 16 experienced open-source developers working in their own mature projects found AI tools made them 19% <em>slower</em> <a class="ref" href="#src-7" aria-label="Source 7">7</a>. Context decides the result.</p>
               </aside>
             </article>
 
@@ -328,7 +329,7 @@
       <div class="wrap evidence-layout">
         <div class="evidence-layout__side reveal">
           <p class="eyebrow"><span class="dot"></span>In place of testimonials</p>
-          <h2>What the research says, in its own words.</h2>
+          <h2>What the research says.</h2>
           <p>This is where client testimonials usually go. We haven’t earned ours yet, so here are the findings of people with no reason to flatter us.</p>
 
           <ul class="legend">
@@ -348,37 +349,37 @@
         <div class="quotes">
           <figure class="quote reveal">
             <p class="quote__tag">Field experiment · 758 consultants</p>
-            <blockquote>“Consultants using AI were significantly more productive (they completed 12.2% more tasks on average, and completed tasks 25.1% more quickly), and produced significantly higher quality results (more than 40% higher quality compared to a control group).”</blockquote>
+            <blockquote>“For each one of a set of 18 realistic knowledge tasks within the frontier of AI capabilities ranging from creative to analytical tasks, subjects using AI outperformed those not using AI, completing 12.2% more tasks and completing them 25.1% more quickly on average while also delivering solutions of significantly improved quality.”</blockquote>
             <figcaption>
               <strong>Dell’Acqua et al.</strong>
-              <span>Harvard Business School working paper with Boston Consulting Group, 2023 <a class="ref" href="#src-8">8</a></span>
+              <span>Harvard Business School, with Boston Consulting Group <a class="ref" href="#src-8" aria-label="Source 8">8</a></span>
             </figcaption>
           </figure>
 
           <figure class="quote quote--warn reveal">
             <p class="quote__tag">Same study · the other half of the finding</p>
-            <blockquote>“For a task selected to be outside the frontier, however, consultants using AI were 19 percentage points less likely to produce correct solutions compared to those without AI.”</blockquote>
+            <blockquote>“However, for a complex managerial task selected to be outside the frontier, subjects using AI were 19% less likely to produce correct solutions compared with those without AI, pointing to potential limitations of AI supporting knowledge workers.”</blockquote>
             <figcaption>
               <strong>Dell’Acqua et al.</strong>
-              <span>The “jagged frontier”: AI is strong on some tasks and weak on others that look similar <a class="ref" href="#src-8">8</a></span>
+              <span>The “jagged technology frontier”: AI is strong on some tasks and weak on others that look similar <a class="ref" href="#src-8" aria-label="Source 8">8</a></span>
             </figcaption>
           </figure>
 
           <figure class="quote reveal">
-            <p class="quote__tag">Economic analysis · 63 use cases</p>
-            <blockquote class="plain">Generative AI could add the equivalent of $2.6 trillion to $4.4 trillion a year to the global economy, and current technology could automate activities that take up 60 to 70 percent of employees’ time today.</blockquote>
+            <p class="quote__tag">Economic analysis · 63 use cases <span class="nowrap">· our summary</span></p>
+            <p class="plain">Generative AI could add the equivalent of $2.6 trillion to $4.4 trillion a year to the global economy, and current technology could automate activities that take up 60 to 70 percent of employees’ time today.</p>
             <figcaption>
               <strong>McKinsey Global Institute</strong>
-              <span>The economic potential of generative AI, 2023 — a projection of potential, not a forecast <a class="ref" href="#src-9">9</a></span>
+              <span>The economic potential of generative AI, 2023 — a projection of potential, not a forecast <a class="ref" href="#src-9" aria-label="Source 9">9</a></span>
             </figcaption>
           </figure>
 
           <figure class="quote reveal">
-            <p class="quote__tag">Survey of US workers · November 2024</p>
-            <blockquote class="plain">Workers who used generative AI reported saving an average of 5.4% of their working hours — about 2.2 hours in a 40-hour week.</blockquote>
+            <p class="quote__tag">Survey of US workers · November 2024 <span class="nowrap">· our summary</span></p>
+            <p class="plain">Workers who used generative AI reported saving an average of 5.2% of their working hours — about 2.1 hours in a <span class="nowrap">40-hour week.</span></p>
             <figcaption>
               <strong>Bick, Blandin &amp; Deming</strong>
-              <span>Federal Reserve Bank of St. Louis, 2025 <a class="ref" href="#src-10">10</a></span>
+              <span>Federal Reserve Bank of St. Louis, 2025 <a class="ref" href="#src-10" aria-label="Source 10">10</a></span>
             </figcaption>
           </figure>
 
@@ -387,7 +388,7 @@
             <blockquote>“More than half of UK firms (54%) are now actively using AI.”</blockquote>
             <figcaption>
               <strong>British Chambers of Commerce</strong>
-              <span>With Atos. The same research found 95% of SMEs using AI reported no change to workforce size over the past year <a class="ref" href="#src-11">11</a></span>
+              <span>With Atos. The same research found 95% of SMEs using AI reported no change to workforce size over the past year <a class="ref" href="#src-11" aria-label="Source 11">11</a></span>
             </figcaption>
           </figure>
 
@@ -396,7 +397,7 @@
             <blockquote>“Surprisingly, we find that allowing AI actually increases completion time by 19% — AI tooling slowed developers down.”</blockquote>
             <figcaption>
               <strong>Becker, Rush, Barnes &amp; Rein (METR)</strong>
-              <span>Experienced developers on mature open-source projects, 2025 <a class="ref" href="#src-7">7</a></span>
+              <span>Experienced developers on mature open-source projects, 2025 <a class="ref" href="#src-7" aria-label="Source 7">7</a></span>
             </figcaption>
           </figure>
         </div>
@@ -469,7 +470,7 @@
         <div class="reveal">
           <p class="eyebrow"><span class="dot"></span>Calculator</p>
           <h2>What is a few minutes a day worth?</h2>
-          <p>Small daily savings compound across a team. Adjust the numbers to match your business. The default of 26 minutes is the average from the UK government trial <a class="ref" href="#src-3">3</a>.</p>
+          <p>Small daily savings compound across a team. Adjust the numbers to match your business. The default of 26 minutes is the average from the UK government trial <a class="ref" href="#src-3" aria-label="Source 3">3</a>.</p>
           <p class="note">This is simple arithmetic, not a promise. Your saving depends on the task, and time saved only becomes money saved when it’s put to better use.</p>
         </div>
 
@@ -483,7 +484,7 @@
               <span>Average cost per hour (£)</span>
               <input type="number" id="c-rate" inputmode="decimal" min="0" max="10000" step="0.5" value="25">
             </label>
-            <label class="field field--range">
+            <label class="field field--range" for="c-min">
               <span>Minutes saved per person, per day <output id="c-min-out" for="c-min">26</output></span>
               <input type="range" id="c-min" min="5" max="90" step="1" value="26">
             </label>
@@ -499,9 +500,11 @@
             </div>
             <div>
               <span class="calc__label">Equivalent value per year</span>
-              <strong id="c-value" class="grad">£23,833</strong>
+              <strong id="c-value" class="grad">£23,825</strong>
             </div>
-            <p class="calc__formula" id="c-formula">10 people × 26 min × 220 days ÷ 60 = 953 hours × £25</p>
+            <p class="calc__formula" id="c-formula">10 people × 26 min × 220 days ÷ 60 = 953 hours × £25 = £23,825</p>
+            <!-- Shown only when the page's script is not running (see .no-js in styles.css). -->
+            <p class="calc__nojs">Worked example: 10 people saving 26 minutes a day over 220 working days, at £25 an hour. Trying your own numbers needs JavaScript switched on.</p>
           </div>
         </form>
       </div>
@@ -532,11 +535,11 @@
           </details>
           <details>
             <summary>Is this about replacing staff?</summary>
-            <p>The studies we cite measured people working <em>with</em> AI: the same team getting through more, or getting time back. In the British Chambers of Commerce’s 2026 research, 95% of SMEs using AI said it had not changed the size of their workforce over the past year <a class="ref" href="#src-11">11</a>. How you use the time saved is your decision.</p>
+            <p>The studies we cite measured people working <em>with</em> AI: the same team getting through more, or getting time back. In the British Chambers of Commerce’s 2026 research, 95% of SMEs using AI said it had not changed the size of their workforce over the past year <a class="ref" href="#src-11" aria-label="Source 11">11</a>. How you use the time saved is your decision.</p>
           </details>
           <details>
             <summary>Does AI always help?</summary>
-            <p>No, and anyone who says so hasn’t read the research. One trial found experienced developers were 19% slower with AI tools <a class="ref" href="#src-7">7</a>; another found consultants were more likely to get a task wrong when it fell outside what AI does well <a class="ref" href="#src-8">8</a>. Picking the right task matters more than picking the right tool.</p>
+            <p>No, and anyone who says so hasn’t read the research. One trial found experienced developers were 19% slower with AI tools <a class="ref" href="#src-7" aria-label="Source 7">7</a>; another found consultants were more likely to get a task wrong when it fell outside what AI does well <a class="ref" href="#src-8" aria-label="Source 8">8</a>. Picking the right task matters more than picking the right tool.</p>
           </details>
           <details>
             <summary>Do we need to replace our existing software?</summary>
@@ -565,6 +568,7 @@
           <p data-booking-only hidden><a class="link-arrow" href="#book">Or book a call <span aria-hidden="true">→</span></a></p>
         </div>
 
+        <!-- The maxlength values below mirror MAX in src/worker.js; change both together. -->
         <!-- Turnstile spam check: paste the SITE key into data-turnstile-sitekey to switch it on
              (and set the TURNSTILE_SECRET secret on the Worker). Leave empty to keep it off. -->
         <form class="form reveal" id="contact-form" action="/api/contact" method="post" data-turnstile-sitekey="">
@@ -574,20 +578,20 @@
           <div class="form__row">
             <label class="field">
               <span>Your name</span>
-              <input type="text" name="name" id="f-name" autocomplete="name" required>
+              <input type="text" name="name" id="f-name" autocomplete="name" maxlength="120" required>
             </label>
             <label class="field">
               <span>Company</span>
-              <input type="text" name="company" id="f-company" autocomplete="organization">
+              <input type="text" name="company" id="f-company" autocomplete="organization" maxlength="160">
             </label>
           </div>
           <label class="field">
             <span>Email address</span>
-            <input type="email" name="email" id="f-email" autocomplete="email" required>
+            <input type="email" name="email" id="f-email" autocomplete="email" maxlength="254" required>
           </label>
           <label class="field">
             <span>What would you like to automate?</span>
-            <textarea name="message" id="f-message" rows="5" required placeholder="e.g. We spend about two days a week keying supplier invoices into our accounts system…"></textarea>
+            <textarea name="message" id="f-message" rows="5" maxlength="5000" required placeholder="e.g. We spend about two days a week keying supplier invoices into our accounts system…"></textarea>
           </label>
           <div id="turnstile-slot"></div>
           <button class="btn btn--primary btn--block" type="submit">Send message</button>
@@ -630,12 +634,12 @@
             <li id="src-5">Department for Science, Innovation and Technology. <em>Government-built “Humphrey” AI tool reviews responses to consultation for first time in bid to save millions.</em> Press release, 14 May 2025. <a href="https://www.gov.uk/government/news/government-built-humphrey-ai-tool-reviews-responses-to-consultation-for-first-time-in-bid-to-save-millions" rel="noopener">gov.uk</a>.</li>
             <li id="src-6">Peng, S., Kalliamvakou, E., Cihon, P. &amp; Demirer, M. <em>The Impact of AI on Developer Productivity: Evidence from GitHub Copilot.</em> 2023. <a href="https://arxiv.org/abs/2302.06590" rel="noopener">arxiv.org/abs/2302.06590</a>.</li>
             <li id="src-7">Becker, J., Rush, N., Barnes, E. &amp; Rein, D. <em>Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity.</em> METR, 2025. <a href="https://arxiv.org/abs/2507.09089" rel="noopener">arxiv.org/abs/2507.09089</a>.</li>
-            <li id="src-8">Dell’Acqua, F. et al. <em>Navigating the Jagged Technological Frontier: Field Experimental Evidence of the Effects of AI on Knowledge Worker Productivity and Quality.</em> Harvard Business School Working Paper 24-013, 2023. <a href="https://ssrn.com/abstract=4573321" rel="noopener">ssrn.com/abstract=4573321</a>.</li>
+            <li id="src-8">Dell’Acqua, F. et al. <em>Navigating the Jagged Technological Frontier: Field Experimental Evidence of the Effects of Artificial Intelligence on Knowledge Worker Productivity and Quality.</em> Harvard Business School Working Paper 24-013, first published 2023. <a href="https://ssrn.com/abstract=4573321" rel="noopener">ssrn.com/abstract=4573321</a>. The quotations are from the abstract as currently published on the <a href="https://www.hbs.edu/faculty/Pages/item.aspx?num=64700" rel="noopener">Harvard Business School page for the paper</a>.</li>
             <li id="src-9">McKinsey Global Institute. <em>The economic potential of generative AI: The next productivity frontier.</em> June 2023. <a href="https://www.mckinsey.com/capabilities/tech-and-ai/our-insights/the-economic-potential-of-generative-ai-the-next-productivity-frontier" rel="noopener">mckinsey.com</a>.</li>
-            <li id="src-10">Bick, A., Blandin, A. &amp; Deming, D. <em>The Impact of Generative AI on Work Productivity.</em> Federal Reserve Bank of St. Louis, On the Economy, 27 February 2025. <a href="https://www.stlouisfed.org/on-the-economy/2025/feb/impact-generative-ai-work-productivity" rel="noopener">stlouisfed.org</a>.</li>
+            <li id="src-10">Bick, A., Blandin, A. &amp; Deming, D. J. <em>The Rapid Adoption of Generative AI.</em> Federal Reserve Bank of St. Louis Working Paper 2024-027, revised October 2025. <a href="https://doi.org/10.20955/wp.2024.027" rel="noopener">doi.org/10.20955/wp.2024.027</a>. The 5.2% and 2.1 hours shown on this page are the authors’ revised results for their November 2024 survey; their earlier article on the same survey (<a href="https://www.stlouisfed.org/on-the-economy/2025/feb/impact-generative-ai-work-productivity" rel="noopener">On the Economy, 27 February 2025</a>) reported 5.4% and 2.2 hours.</li>
             <li id="src-11">British Chambers of Commerce, with Atos. <em>Half of SMEs using AI — with limited headcount impact so far.</em> 18 March 2026. <a href="https://www.britishchambers.org.uk/news/2026/03/half-of-smes-using-ai-with-limited-headcount-impact-so-far/" rel="noopener">britishchambers.org.uk</a>.</li>
           </ol>
-          <p class="sources__note">Quotations are reproduced from the sources above. Figures describe the teams and tasks in each study and are not a prediction of results for any other organisation.</p>
+          <p class="sources__note">Quotations attributed to a source are reproduced from it word for word; text marked “our summary” puts a source’s findings in our own words. Figures describe the teams and tasks in each study and are not a prediction of results for any other organisation.</p>
         </details>
       </div>
     </section>
@@ -675,6 +679,7 @@
     </div>
   </footer>
 
-  <script src="assets/js/main.js" defer></script>
+  <!-- If the script cannot be loaded, switch to the no-JavaScript layout so the page is not left blank. -->
+  <script src="assets/js/main.js" defer onerror="document.documentElement.className='no-js'"></script>
 </body>
 </html>

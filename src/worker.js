@@ -4,6 +4,9 @@
 
 const MAX = { name: 120, company: 160, email: 254, message: 5000 };
 const EMAIL_RE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
+// The address visitors are pointed to when the form cannot send. Keep it the same as the one
+// shown on the site (public/index.html).
+const PUBLIC_EMAIL = 'hello@labmise.co.uk';
 
 const json = (status, body) =>
   new Response(JSON.stringify(body), {
@@ -11,8 +14,52 @@ const json = (status, body) =>
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
   });
 
+// Anything that is not text (a missing field, an uploaded file, a JSON object) counts as empty.
 const clean = (value, max) =>
-  String(value ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim().slice(0, max);
+  (typeof value === 'string' ? value : '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim().slice(0, max);
+
+// A visitor whose browser is not running the site's script posts the form the classic way and
+// would otherwise be shown the raw JSON reply. Such a request asks for a web page (its Accept
+// header names text/html; the site's own script does not), so it gets a small page instead.
+// Only the fixed messages in this file are ever shown: nothing the visitor typed is echoed.
+const wantsPage = (request) => (request.headers.get('accept') || '').includes('text/html');
+
+// Plainer wording for the two technical replies when they are shown to a visitor as a page.
+const PAGE_ERRORS = {
+  403: 'Please send the form from the LABMISE website.',
+  405: 'This address only accepts the contact form.',
+};
+
+const page = (status, ok, message) =>
+  new Response(
+    `<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>${ok ? 'Message sent' : 'Message not sent'} — LABMISE</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box;
+    background: #06070a; color: #eef0f4; font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 34rem; }
+  h1 { margin: 0 0 12px; font-size: 1.8rem; line-height: 1.15; }
+  p { margin: 0 0 20px; color: #a2a9b6; }
+  a { color: #8cf5c8; }
+</style>
+</head>
+<body>
+<main>
+  <h1>${ok ? 'Thank you.' : 'Your message was not sent.'}</h1>
+  <p>${message}</p>${ok ? '' : `
+  <p>Our email address is <a href="mailto:${PUBLIC_EMAIL}">${PUBLIC_EMAIL}</a>.</p>`}
+  <p><a href="/#contact">${ok ? 'Back to the LABMISE site' : 'Back to the contact form'}</a></p>
+</main>
+</body>
+</html>
+`,
+    { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } },
+  );
 
 // Header values must be a single line.
 const oneLine = (value) => value.replace(/\s+/g, ' ').trim();
@@ -21,10 +68,17 @@ async function turnstileOk(token, secret, ip) {
   if (!token) return false;
   const body = new URLSearchParams({ secret, response: token });
   if (ip) body.set('remoteip', ip);
-  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body });
-  if (!res.ok) return false;
-  const data = await res.json();
-  return data.success === true;
+  // If the checking service cannot be reached or sends something unreadable, the check counts as
+  // not passed (the visitor is asked to try again) instead of the whole request failing.
+  try {
+    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body });
+    if (!res.ok) return false;
+    const data = await res.json();
+    return data.success === true;
+  } catch (err) {
+    console.error('Turnstile check failed:', err && err.message);
+    return false;
+  }
 }
 
 async function handleContact(request, env) {
@@ -32,8 +86,14 @@ async function handleContact(request, env) {
 
   // Only accept submissions made from this site.
   const origin = request.headers.get('origin');
-  if (origin && new URL(origin).host !== new URL(request.url).host) {
-    return json(403, { ok: false, error: 'Forbidden.' });
+  if (origin) {
+    let originHost = null;
+    try {
+      originHost = new URL(origin).host;
+    } catch {
+      // Not a URL (for example the literal "null"): treated as a foreign origin below.
+    }
+    if (originHost !== new URL(request.url).host) return json(403, { ok: false, error: 'Forbidden.' });
   }
 
   let data;
@@ -45,6 +105,7 @@ async function handleContact(request, env) {
   } catch {
     return json(400, { ok: false, error: 'Could not read the form.' });
   }
+  if (!data || typeof data !== 'object') return json(400, { ok: false, error: 'Could not read the form.' });
 
   // Honeypot: real visitors never see or fill this field. Pretend it worked.
   if (clean(data.website, 200)) return json(200, { ok: true });
@@ -88,7 +149,18 @@ async function handleContact(request, env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === '/api/contact') return handleContact(request, env);
+    if (url.pathname === '/api/contact') {
+      // A browser that merely opens this address (rather than sending the form) goes to the form.
+      // The destination is given as a path, so it always stays on the site the visitor is on.
+      if (request.method === 'GET' && wantsPage(request)) {
+        return new Response(null, { status: 302, headers: { location: '/#contact', 'cache-control': 'no-store' } });
+      }
+      const res = await handleContact(request, env);
+      if (!wantsPage(request)) return res;
+      const body = await res.json();
+      const ok = body.ok === true;
+      return page(res.status, ok, ok ? 'Your message has been sent. We’ll reply by email.' : PAGE_ERRORS[res.status] || body.error);
+    }
     // Anything else that is not a file in ./public: let the asset server answer (404).
     return env.ASSETS.fetch(request);
   },

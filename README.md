@@ -26,6 +26,23 @@ empty; the deploy command is `npx wrangler deploy`.
   Pages" GitHub App has access to this repository (GitHub → Settings → Applications).
   To publish in the meantime, use Retry build on the latest entry.
 
+## Domains
+
+The web addresses are set up in Cloudflare, not in this repository.
+
+- **`labmise.co.uk`** is attached to the Worker as a Custom Domain: Worker → Settings →
+  Domains & Routes.
+- **`www.labmise.co.uk`** redirects to `labmise.co.uk`, keeping the page and any query string.
+  Two things in the `labmise.co.uk` zone make that work, and removing either one breaks `www`:
+  - a redirect rule, "Redirect www.labmise.co.uk to labmise.co.uk" (Rules → Redirect Rules);
+  - a DNS record the rule needs: type `A`, name `www`, content `192.0.2.0`, proxied. The
+    address is a placeholder; visitors are redirected before anything is sent to it.
+- **Do not add `route` or `routes` to `wrangler.jsonc`** without care. Once that file lists any
+  route, the next deploy switches off the `workers.dev` address unless `"workers_dev": true` is
+  also set, and pull-request previews need `"preview_urls": true` set alongside it. Wrangler
+  also starts managing the Worker's domain list from then on, so every domain would have to be
+  listed there.
+
 ## Previews
 
 Cloudflare also builds a preview of every pull request and posts its link on the pull request,
@@ -50,7 +67,8 @@ asking visitors to email instead.
 
 ## Things to edit
 
-- **Contact email** – search `public/` for `hello@labmise.co.uk` and replace every occurrence.
+- **Contact email** – search `public/` and `src/worker.js` for `hello@labmise.co.uk` and replace
+  every occurrence.
 - **Booking** – paste your Cal.com or Calendly link into `data-booking-url` on the `#book`
   section of `public/index.html`. The section and its "Book a call" links stay hidden until then.
 - **Client testimonials** – in the "In place of testimonials" section, copy one of the
