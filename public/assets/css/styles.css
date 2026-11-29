@@ -320,7 +320,10 @@ p { color: var(--muted); text-wrap: pretty; }
   .nav__links {
     position: absolute;
     top: calc(var(--nav-h) - 4px);
-    left: var(--gutter); right: var(--gutter);
+    /* Lined up with the page column. On a window wider than the column (the menu button only
+       shows there for visitors with a much larger text size) it does not stretch edge to edge. */
+    left: max(var(--gutter), calc(50% - var(--wrap) / 2));
+    right: max(var(--gutter), calc(50% - var(--wrap) / 2));
     flex-direction: column;
     align-items: stretch;
     gap: 2px;
@@ -813,6 +816,10 @@ p { color: var(--muted); text-wrap: pretty; }
 /* Summaries break their lines the same way as the quotations beside them. */
 .evidence .plain,
 .quote .plain { text-wrap: wrap; }
+/* The small labels too: one that needs two lines keeps its first line full, and only
+   "· our summary" moves down. */
+.evidence__tag,
+.quote__tag { text-wrap: wrap; }
 .quote blockquote,
 .quote .plain {
   color: var(--text);

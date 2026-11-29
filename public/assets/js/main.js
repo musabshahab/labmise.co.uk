@@ -113,7 +113,12 @@
       // above the header, bring the whole block back, so the panel's title and the tab that was
       // just chosen (which sits above the panel on small screens) are both in view.
       if (shown && shown.getBoundingClientRect().top < nav.offsetHeight) {
-        root.scrollIntoView({ block: 'start' });
+        // Where the bottom of the chosen tab would be once the block starts just under the header.
+        var tabBottom = tab.getBoundingClientRect().bottom - root.getBoundingClientRect().top + nav.offsetHeight + 16;
+        // In a very short window the rows of wrapped chips can push it below the fold: bring the
+        // chip itself to the top instead. (Chip layout only: the side list is taller than a panel.)
+        var target = chipRow && chipRow.matches && tabBottom > window.innerHeight ? tab : root;
+        target.scrollIntoView({ block: 'start' });
       }
     }
 

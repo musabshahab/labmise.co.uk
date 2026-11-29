@@ -52,7 +52,7 @@ const page = (status, ok, message) =>
 <main>
   <h1>${ok ? 'Thank you.' : 'Your message was not sent.'}</h1>
   <p>${message}</p>${ok ? '' : `
-  <p>You can also write to <a href="mailto:${PUBLIC_EMAIL}">${PUBLIC_EMAIL}</a>.</p>`}
+  <p>Our email address is <a href="mailto:${PUBLIC_EMAIL}">${PUBLIC_EMAIL}</a>.</p>`}
   <p><a href="/#contact">${ok ? 'Back to the LABMISE site' : 'Back to the contact form'}</a></p>
 </main>
 </body>
@@ -68,10 +68,17 @@ async function turnstileOk(token, secret, ip) {
   if (!token) return false;
   const body = new URLSearchParams({ secret, response: token });
   if (ip) body.set('remoteip', ip);
-  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body });
-  if (!res.ok) return false;
-  const data = await res.json();
-  return data.success === true;
+  // If the checking service cannot be reached or sends something unreadable, the check counts as
+  // not passed (the visitor is asked to try again) instead of the whole request failing.
+  try {
+    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body });
+    if (!res.ok) return false;
+    const data = await res.json();
+    return data.success === true;
+  } catch (err) {
+    console.error('Turnstile check failed:', err && err.message);
+    return false;
+  }
 }
 
 async function handleContact(request, env) {
@@ -144,8 +151,9 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === '/api/contact') {
       // A browser that merely opens this address (rather than sending the form) goes to the form.
+      // The destination is given as a path, so it always stays on the site the visitor is on.
       if (request.method === 'GET' && wantsPage(request)) {
-        return Response.redirect(new URL('/#contact', url).href, 302);
+        return new Response(null, { status: 302, headers: { location: '/#contact', 'cache-control': 'no-store' } });
       }
       const res = await handleContact(request, env);
       if (!wantsPage(request)) return res;
