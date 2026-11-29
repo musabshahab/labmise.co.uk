@@ -28,27 +28,44 @@
   links.addEventListener('click', function (e) {
     if (e.target.closest('a')) setMenu(false);
   });
+  var menuOpen = function () { return toggle.getAttribute('aria-expanded') === 'true'; };
+  // Close the menu when the visitor taps or tabs to anything outside it (the logo, the page).
+  document.addEventListener('click', function (e) {
+    if (menuOpen() && !links.contains(e.target) && !toggle.contains(e.target)) setMenu(false);
+  });
+  document.addEventListener('focusin', function (e) {
+    if (menuOpen() && !nav.contains(e.target)) setMenu(false);
+  });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') setMenu(false);
+    if (e.key !== 'Escape' || !menuOpen()) return;
+    var focusInMenu = links.contains(document.activeElement);
+    setMenu(false);
+    if (focusInMenu) toggle.focus();
   });
 
   /* ---------- Nav: highlight the section in view ---------- */
-  var navAnchors = $$('.nav__links a[href^="#"]');
+  // The green "Free consultation" button in the phone menu is not a section link, so it is left out.
+  var navAnchors = $$('.nav__links a[href^="#"]:not(.nav__cta-mobile)');
   var sectionFor = {};
   navAnchors.forEach(function (a) {
     var sec = $(a.getAttribute('href'));
     if (sec) sectionFor[sec.id] = a;
   });
   if ('IntersectionObserver' in window) {
+    // Track every section touching a band below the header and highlight the last one in page
+    // order. Recomputing from the whole set (not just the section that last entered) means the
+    // highlight also clears when the visitor is back in the hero, which has no link.
+    var spySections = $$('main section[id]');
+    var inBand = {};
     var spy = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        navAnchors.forEach(function (a) { a.classList.remove('is-active'); });
-        var a = sectionFor[entry.target.id];
-        if (a) a.classList.add('is-active');
+      entries.forEach(function (entry) { inBand[entry.target.id] = entry.isIntersecting; });
+      var current = null;
+      spySections.forEach(function (s) { if (inBand[s.id]) current = s.id; });
+      navAnchors.forEach(function (a) {
+        a.classList.toggle('is-active', current !== null && sectionFor[current] === a);
       });
-    }, { rootMargin: '-45% 0px -50% 0px' });
-    $$('main section[id]').forEach(function (s) { spy.observe(s); });
+    }, { rootMargin: '-90px 0px -65% 0px' });
+    spySections.forEach(function (s) { spy.observe(s); });
   }
 
   /* ---------- Reveal on scroll ---------- */
@@ -68,23 +85,48 @@
   }
 
   /* ---------- Tabs (automations) ---------- */
+  var reducedMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+
   $$('[data-tabs]').forEach(function (root) {
     var tabs = $$('[role="tab"]', root);
     var list = $('[role="tablist"]', root);
 
+    // Keep the chosen chip visible in the horizontal scroller on small screens.
+    function showChip(tab, smooth) {
+      if (list.scrollWidth > list.clientWidth) {
+        list.scrollTo({ left: tab.offsetLeft - list.offsetLeft - 16, behavior: smooth && !reducedMotion.matches ? 'smooth' : 'auto' });
+      }
+    }
+
     function select(tab, focus) {
+      var shown = null;
       tabs.forEach(function (t) {
         var on = t === tab;
         t.setAttribute('aria-selected', String(on));
         t.tabIndex = on ? 0 : -1;
         var panel = document.getElementById(t.getAttribute('aria-controls'));
         if (panel) panel.hidden = !on;
+        if (panel && on) shown = panel;
       });
       if (focus) tab.focus();
-      // keep the chosen chip visible in the horizontal scroller on small screens
-      if (list.scrollWidth > list.clientWidth) {
-        list.scrollTo({ left: tab.offsetLeft - list.offsetLeft - 16, behavior: 'smooth' });
+      showChip(tab, true);
+      // The tab list stays pinned while a long panel scrolls past. If the new panel would start
+      // above the header, bring its title back into view.
+      if (shown && shown.getBoundingClientRect().top < nav.offsetHeight) {
+        shown.scrollIntoView({ block: 'start' });
       }
+    }
+
+    // When the side list turns into the chip row (rotating a tablet, narrowing the window),
+    // the chosen chip can be off-screen: bring it back.
+    var chipRow = window.matchMedia ? window.matchMedia('(max-width: 1040px)') : null;
+    if (chipRow) {
+      var onLayoutChange = function () {
+        var current = $('[role="tab"][aria-selected="true"]', root);
+        if (current) showChip(current, false);
+      };
+      if (chipRow.addEventListener) chipRow.addEventListener('change', onLayoutChange);
+      else if (chipRow.addListener) chipRow.addListener(onLayoutChange);
     }
 
     tabs.forEach(function (tab, i) {
@@ -122,7 +164,7 @@
     var minsOut = $('#c-min-out'), hoursEl = $('#c-hours'), valueEl = $('#c-value'), formula = $('#c-formula');
     var int = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 });
     var gbp = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 });
-    var gbpRate = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    var gbpPence = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
     var num = function (el, min, max) {
       var v = parseFloat(el.value);
@@ -130,19 +172,27 @@
       return Math.min(max, Math.max(min, v));
     };
 
+    // The figures shown are the same whole numbers the formula line prints, so the line
+    // multiplies out to the totals above it.
     var update = function () {
-      var p = num(people, 0, 100000), r = num(rate, 0, 10000), m = num(mins, 5, 90), d = num(days, 0, 366);
-      var hours = p * m * d / 60;
+      var p = Math.round(num(people, 0, 100000)), m = Math.round(num(mins, 5, 90)), d = Math.round(num(days, 0, 366));
+      var r = Math.round(num(rate, 0, 10000) * 100) / 100;
+      var hours = Math.round(p * m * d / 60);
       var value = hours * r;
       minsOut.textContent = m;
+      mins.setAttribute('aria-valuetext', m + ' minutes');
       mins.style.setProperty('--fill', ((m - 5) / (90 - 5) * 100) + '%');
       hoursEl.textContent = int.format(hours);
       valueEl.textContent = gbp.format(value);
-      formula.textContent = int.format(p) + (p === 1 ? ' person' : ' people') + ' × ' + m + ' min × ' + int.format(d) +
-        ' days ÷ 60 = ' + int.format(hours) + ' hours × ' + gbpRate.format(r);
+      formula.textContent = int.format(p) + (p === 1 ? ' person' : ' people') + ' × ' + m + ' min × ' +
+        int.format(d) + (d === 1 ? ' day' : ' days') + ' ÷ 60 = ' +
+        int.format(hours) + (hours === 1 ? ' hour' : ' hours') + ' × ' +
+        (r % 1 ? gbpPence.format(r) : gbp.format(r)) + ' = ' + gbp.format(value);
     };
     calc.addEventListener('input', update);
     calc.addEventListener('submit', function (e) { e.preventDefault(); });
+    // Browsers can bring back typed values when the visitor returns with Back: recalculate then too.
+    window.addEventListener('pageshow', update);
     update();
   }
 
@@ -155,6 +205,8 @@
       note.textContent = text;
       note.classList.toggle('is-ok', state === 'ok');
       note.classList.toggle('is-error', state === 'error');
+      // The result appears under the Send button, which can be below the visible screen.
+      if (state && note.scrollIntoView) note.scrollIntoView({ block: 'nearest' });
     };
 
     // Optional Turnstile spam check, only loaded when a site key is configured.
@@ -177,7 +229,11 @@
       form.classList.add('is-sending');
       setNote('Sending…');
 
-      fetch(form.getAttribute('action'), { method: 'POST', body: new FormData(form) })
+      // Give up after 30 seconds so a stalled connection cannot leave the form on "Sending…".
+      var controller = window.AbortController ? new AbortController() : null;
+      var timer = controller ? setTimeout(function () { controller.abort(); }, 30000) : null;
+
+      fetch(form.getAttribute('action'), { method: 'POST', body: new FormData(form), signal: controller ? controller.signal : undefined })
         .then(function (res) {
           return res.json().catch(function () { return {}; }).then(function (data) {
             if (res.ok && data.ok) {
@@ -192,6 +248,7 @@
           setNote('We couldn’t reach the server. Please write to ' + fallbackEmail + ' instead.', 'error');
         })
         .then(function () {
+          if (timer) clearTimeout(timer);
           form.classList.remove('is-sending');
           if (window.turnstile && siteKey) window.turnstile.reset();
         });

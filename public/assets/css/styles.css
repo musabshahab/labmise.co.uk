@@ -52,7 +52,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--sans);
-  font-size: 17px;
+  font-size: 1.0625rem; /* 17px at the browser's default size */
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -64,7 +64,7 @@ ul, ol { padding: 0; list-style: none; }
 a { color: inherit; }
 img, svg { display: block; max-width: 100%; }
 button, input, textarea { font: inherit; color: inherit; }
-em { font-style: normal; color: var(--text); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+em { font-style: italic; color: var(--text); }
 
 :focus-visible {
   outline: 2px solid var(--accent);
@@ -100,6 +100,7 @@ h1 {
   letter-spacing: -0.04em;
   font-weight: 600;
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 h2 {
   font-size: clamp(1.85rem, 3.8vw, 2.9rem);
@@ -107,12 +108,14 @@ h2 {
   letter-spacing: -0.03em;
   font-weight: 600;
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 h3 {
   font-size: 1.3rem;
   line-height: 1.25;
   letter-spacing: -0.015em;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 h4 {
   font-family: var(--mono);
@@ -227,7 +230,9 @@ p { color: var(--muted); text-wrap: pretty; }
   transition: background 0.25s, border-color 0.25s;
   border-bottom: 1px solid transparent;
 }
-.nav.is-stuck {
+/* Without the script nothing adds .is-stuck, so the header is always solid. */
+.nav.is-stuck,
+.no-js .nav {
   background: rgba(6, 7, 10, 0.78);
   -webkit-backdrop-filter: blur(16px) saturate(1.4);
   backdrop-filter: blur(16px) saturate(1.4);
@@ -250,7 +255,7 @@ p { color: var(--muted); text-wrap: pretty; }
   text-decoration: none;
   color: var(--text);
 }
-.logo__mark { width: 28px; height: 28px; }
+.logo__mark { flex: none; width: 28px; height: 28px; }
 .logo__dot { fill: var(--accent); }
 .logo__word {
   font-weight: 700;
@@ -272,14 +277,18 @@ p { color: var(--muted); text-wrap: pretty; }
   font-size: 0.93rem;
   color: var(--muted);
   text-decoration: none;
+  white-space: nowrap;
   transition: color 0.15s, background 0.15s;
 }
 .nav__links a:hover { color: var(--text); }
 .nav__links a.is-active { color: var(--text); background: rgba(255, 255, 255, 0.08); }
+.nav__cta { white-space: nowrap; }
 .nav__cta-mobile { display: none; }
 .nav__toggle { display: none; }
 
-@media (max-width: 940px) {
+/* 1020px, not 940px like the page sections: with the optional "Book a call" link the full
+   menu needs that much room to stay on one line. */
+@media (max-width: 1020px) {
   .nav__cta { display: none; }
   .nav__toggle {
     display: grid;
@@ -300,6 +309,8 @@ p { color: var(--muted); text-wrap: pretty; }
   }
   .nav__toggle[aria-expanded="true"] span:first-child { transform: translateY(4px) rotate(45deg); }
   .nav__toggle[aria-expanded="true"] span:last-child { transform: translateY(-4px) rotate(-45deg); }
+  /* The button needs the script; every section is also linked from the footer. */
+  .no-js .nav__toggle { display: none; }
 
   .nav__links {
     position: absolute;
@@ -313,6 +324,11 @@ p { color: var(--muted); text-wrap: pretty; }
     background: #0d1016;
     border-color: var(--line-strong);
     box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.7);
+    /* On a short screen (a phone held sideways) the menu scrolls instead of running off the bottom. */
+    max-height: calc(100vh - var(--nav-h) - 8px);
+    max-height: calc(100dvh - var(--nav-h) - 8px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     display: none;
   }
   .nav__links.is-open { display: flex; }
@@ -527,6 +543,7 @@ p { color: var(--muted); text-wrap: pretty; }
 }
 .honest__body { display: grid; gap: 16px; }
 .honest__body p { font-size: 1.08rem; }
+.honest__body .link-arrow { justify-self: start; }
 @media (max-width: 820px) { .honest__grid { grid-template-columns: 1fr; } }
 
 /* ---------- Tabs / automations ---------- */
@@ -542,6 +559,10 @@ p { color: var(--muted); text-wrap: pretty; }
   gap: 6px;
   position: sticky;
   top: calc(var(--nav-h) + 16px);
+}
+/* On a short window the pinned list would not fit under the header: let it scroll with the page. */
+@media (min-width: 1041px) and (max-height: 640px) {
+  .tabs__list { position: static; }
 }
 .tab {
   display: grid;
@@ -580,7 +601,9 @@ p { color: var(--muted); text-wrap: pretty; }
   overflow: hidden;
 }
 .panel[hidden] { display: none; }
-.no-js .panel[hidden] { display: grid; }
+/* Without the script the tabs cannot switch, so every panel is shown. !important is needed to
+   beat the global [hidden] rule further down. */
+.no-js .panel[hidden] { display: grid !important; }
 .no-js .panel + .panel { margin-top: 20px; }
 .js .panel:not([hidden]) { animation: fade-up 0.35s ease both; }
 @keyframes fade-up {
@@ -639,7 +662,8 @@ p { color: var(--muted); text-wrap: pretty; }
   margin-top: 6px;
 }
 .evidence__what { color: var(--text); font-size: 1.05rem; font-weight: 500; margin-top: -4px; }
-.evidence blockquote {
+.evidence blockquote,
+.evidence .plain {
   margin-top: 10px;
   padding-left: 16px;
   border-left: 2px solid var(--accent);
@@ -669,9 +693,13 @@ p { color: var(--muted); text-wrap: pretty; }
     display: flex;
     gap: 8px;
     overflow-x: auto;
+    /* top padding (cancelled by the margin) leaves room for the keyboard focus ring */
+    padding-top: 6px;
+    margin-top: -6px;
     padding-bottom: 6px;
     margin-inline: calc(var(--gutter) * -1);
     padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
     scroll-snap-type: x proximity;
     scrollbar-width: none;
   }
@@ -689,6 +717,10 @@ p { color: var(--muted); text-wrap: pretty; }
   }
   .tab__s { display: none; }
   .tab__t { font-size: 0.95rem; }
+}
+/* With a mouse there is no way to swipe the chip row sideways, so the chips wrap onto extra lines. */
+@media (max-width: 1040px) and (hover: hover) and (pointer: fine) {
+  .tabs__list { flex-wrap: wrap; overflow-x: visible; }
 }
 @media (max-width: 760px) {
   .panel { grid-template-columns: 1fr; }
@@ -708,6 +740,9 @@ p { color: var(--muted); text-wrap: pretty; }
   top: calc(var(--nav-h) + 24px);
   display: grid;
   gap: 18px;
+}
+@media (max-height: 580px) {
+  .evidence-layout__side { position: static; }
 }
 .legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 0.9rem; color: var(--muted); }
 .legend li { display: inline-flex; align-items: center; gap: 8px; }
@@ -763,7 +798,8 @@ p { color: var(--muted); text-wrap: pretty; }
   text-transform: uppercase;
   color: var(--accent);
 }
-.quote blockquote {
+.quote blockquote,
+.quote .plain {
   color: var(--text);
   font-size: 1.06rem;
   line-height: 1.55;
@@ -881,19 +917,20 @@ p { color: var(--muted); text-wrap: pretty; }
   width: 100%;
   padding: 14px 16px;
   background: rgba(255, 255, 255, 0.035);
-  border: 1px solid var(--line-strong);
+  border: 1px solid rgba(255, 255, 255, 0.36);
   border-radius: var(--radius-sm);
   color: var(--text);
   transition: border-color 0.15s, background 0.15s;
 }
 .field textarea { resize: vertical; min-height: 130px; }
 .field input::placeholder, .field textarea::placeholder { color: var(--dim); }
-.field input:hover, .field textarea:hover { border-color: rgba(255, 255, 255, 0.28); }
+.field input:hover, .field textarea:hover { border-color: rgba(255, 255, 255, 0.55); }
 .field input:focus, .field textarea:focus {
   outline: none;
   border-color: var(--accent);
   background: rgba(140, 245, 200, 0.04);
 }
+.field input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .note { margin-top: 16px; font-size: 0.9rem; color: var(--dim); }
 
 /* ---------- Calculator ---------- */
@@ -922,6 +959,7 @@ p { color: var(--muted); text-wrap: pretty; }
   font-family: var(--mono);
   color: var(--accent);
   font-size: 1rem;
+  white-space: nowrap;
 }
 .field--range output::after { content: " min"; }
 
@@ -936,9 +974,9 @@ input[type="range"] {
 input[type="range"]::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: 6px;
-  background: linear-gradient(90deg, var(--accent) var(--fill, 25%), rgba(255, 255, 255, 0.12) var(--fill, 25%));
+  background: linear-gradient(90deg, var(--accent) var(--fill, 25%), rgba(255, 255, 255, 0.36) var(--fill, 25%));
 }
-input[type="range"]::-moz-range-track { height: 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.12); }
+input[type="range"]::-moz-range-track { height: 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.36); }
 input[type="range"]::-moz-range-progress { height: 6px; border-radius: 6px; background: var(--accent); }
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
@@ -957,13 +995,14 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .calc__result {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-wrap: wrap;
   gap: 18px;
   padding: clamp(22px, 3vw, 32px);
   border-top: 1px solid var(--line);
   background: var(--panel-2);
 }
+.calc__result > div { flex: 1 1 calc(50% - 9px); min-width: max-content; }
 .calc__label {
   display: block;
   font-family: var(--mono);
@@ -981,16 +1020,22 @@ input[type="range"]::-moz-range-thumb {
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
 }
-.calc__formula {
-  grid-column: 1 / -1;
+.calc__formula,
+.calc__nojs {
+  flex: 1 1 100%;
   font-family: var(--mono);
   font-size: 0.78rem;
   color: var(--dim);
 }
 
 @media (max-width: 940px) { .calc-layout { grid-template-columns: 1fr; } }
+/* Shown only when the page's script is not running: the inputs cannot recalculate without it. */
+.calc__nojs { display: none; }
+.no-js .calc__nojs { display: block; }
+.no-js .calc__inputs { display: none; }
 @media (max-width: 480px) {
-  .calc__inputs, .calc__result { grid-template-columns: 1fr; }
+  .calc__inputs { grid-template-columns: 1fr; }
+  .calc__result > div { flex-basis: 100%; }
 }
 
 /* ---------- FAQ ---------- */
@@ -1080,7 +1125,7 @@ input[type="range"]::-moz-range-thumb {
   background: rgba(13, 16, 22, 0.85);
 }
 .form__row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-.form__note { font-size: 0.86rem; color: var(--dim); text-align: center; }
+.form__note { font-size: 0.86rem; color: var(--dim); text-align: center; scroll-margin-bottom: 16px; }
 @media (max-width: 940px) { .contact-layout { grid-template-columns: 1fr; } }
 @media (max-width: 520px) { .form__row { grid-template-columns: 1fr; } }
 
@@ -1198,4 +1243,24 @@ input[type="range"]::-moz-range-thumb {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .js .reveal { opacity: 1; transform: none; }
+}
+
+/* ---------- Print ---------- */
+
+@media print {
+  /* Blocks that have not been scrolled into view yet would otherwise print as blank space. */
+  .js .reveal { opacity: 1 !important; transform: none !important; }
+  .nav { position: absolute; }
+  .grad { background: none; -webkit-text-fill-color: currentColor; color: inherit; }
+  .panel[hidden] { display: grid !important; margin-top: 20px; }
+}
+
+/* ---------- Windows high-contrast mode ---------- */
+
+@media (forced-colors: active) {
+  .nav__toggle span { background: ButtonText; }
+  input[type="range"]::-webkit-slider-runnable-track { background: CanvasText; }
+  input[type="range"]::-moz-range-track { background: CanvasText; }
+  .tab[aria-selected="true"] { border-width: 3px; border-color: Highlight; }
+  .legend__sw { forced-color-adjust: none; border: 1px solid CanvasText; }
 }

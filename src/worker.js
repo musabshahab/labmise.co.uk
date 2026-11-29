@@ -11,8 +11,45 @@ const json = (status, body) =>
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
   });
 
+// Anything that is not text (a missing field, an uploaded file, a JSON object) counts as empty.
 const clean = (value, max) =>
-  String(value ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim().slice(0, max);
+  (typeof value === 'string' ? value : '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim().slice(0, max);
+
+// A visitor whose browser is not running the site's script posts the form the classic way and
+// would otherwise be shown the raw JSON reply. Such a request asks for a web page (its Accept
+// header names text/html; the site's own script does not), so it gets a small page instead.
+// Only the fixed messages in this file are ever shown: nothing the visitor typed is echoed.
+const wantsPage = (request) => (request.headers.get('accept') || '').includes('text/html');
+
+const page = (status, ok, message) =>
+  new Response(
+    `<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>${ok ? 'Message sent' : 'Message not sent'} — LABMISE</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box;
+    background: #06070a; color: #eef0f4; font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 34rem; }
+  h1 { margin: 0 0 12px; font-size: 1.8rem; line-height: 1.15; }
+  p { margin: 0 0 20px; color: #a2a9b6; }
+  a { color: #8cf5c8; }
+</style>
+</head>
+<body>
+<main>
+  <h1>${ok ? 'Thank you.' : 'Your message was not sent.'}</h1>
+  <p>${message}</p>
+  <p><a href="/#contact">${ok ? 'Back to the LABMISE site' : 'Back to the contact form'}</a></p>
+</main>
+</body>
+</html>
+`,
+    { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } },
+  );
 
 // Header values must be a single line.
 const oneLine = (value) => value.replace(/\s+/g, ' ').trim();
@@ -32,8 +69,14 @@ async function handleContact(request, env) {
 
   // Only accept submissions made from this site.
   const origin = request.headers.get('origin');
-  if (origin && new URL(origin).host !== new URL(request.url).host) {
-    return json(403, { ok: false, error: 'Forbidden.' });
+  if (origin) {
+    let originHost = null;
+    try {
+      originHost = new URL(origin).host;
+    } catch {
+      // Not a URL (for example the literal "null"): treated as a foreign origin below.
+    }
+    if (originHost !== new URL(request.url).host) return json(403, { ok: false, error: 'Forbidden.' });
   }
 
   let data;
@@ -45,6 +88,7 @@ async function handleContact(request, env) {
   } catch {
     return json(400, { ok: false, error: 'Could not read the form.' });
   }
+  if (!data || typeof data !== 'object') return json(400, { ok: false, error: 'Could not read the form.' });
 
   // Honeypot: real visitors never see or fill this field. Pretend it worked.
   if (clean(data.website, 200)) return json(200, { ok: true });
@@ -88,7 +132,12 @@ async function handleContact(request, env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === '/api/contact') return handleContact(request, env);
+    if (url.pathname === '/api/contact') {
+      const res = await handleContact(request, env);
+      if (!wantsPage(request)) return res;
+      const body = await res.json();
+      return page(res.status, body.ok === true, body.ok ? 'Your message has been sent. We’ll reply by email.' : body.error);
+    }
     // Anything else that is not a file in ./public: let the asset server answer (404).
     return env.ASSETS.fetch(request);
   },
