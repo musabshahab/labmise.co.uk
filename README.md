@@ -26,6 +26,13 @@ empty; the deploy command is `npx wrangler deploy`.
   Pages" GitHub App has access to this repository (GitHub → Settings → Applications).
   To publish in the meantime, use Retry build on the latest entry.
 
+## Previews
+
+Cloudflare also builds a preview of every pull request and posts its link on the pull request,
+so a change can be checked before it is merged. Previews are public but not indexed by search
+engines. The contact form on a preview is switched off on purpose (see the `previews` block in
+`wrangler.jsonc`): it answers "not set up yet" and cannot send email.
+
 ## Cloudflare settings the contact form needs
 
 1. **DNS** – `labmise.co.uk` must use Cloudflare's nameservers.
