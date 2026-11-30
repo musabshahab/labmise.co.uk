@@ -1079,17 +1079,26 @@ input[type="range"]::-moz-range-thumb {
   gap: 18px;
   justify-items: start;
 }
-.faq { display: grid; gap: 10px; }
+.faq {
+  display: grid;
+  gap: 10px;
+  counter-reset: faq;
+  /* Room taken by the question number, so each answer lines up under its question. */
+  --faq-n: 2.5rem;
+}
 .faq details {
+  counter-increment: faq;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--panel);
   transition: border-color 0.2s;
 }
 .faq details[open] { border-color: var(--line-strong); }
+@media (hover: hover) {
+  .faq details:hover { border-color: var(--line-strong); }
+}
 .faq summary {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   gap: 20px;
   padding: 22px 24px;
@@ -1097,11 +1106,30 @@ input[type="range"]::-moz-range-thumb {
   font-size: 1.08rem;
   cursor: pointer;
   list-style: none;
+  overflow-wrap: anywhere;
 }
 .faq summary::-webkit-details-marker { display: none; }
+/* The question number. It is drawn here, not typed into the page, so questions can be added or
+   moved without renumbering. The second "content" line keeps screen readers from reading the
+   number out as part of the question; browsers that do not know that form use the first. */
+.faq summary::before {
+  content: counter(faq, decimal-leading-zero);
+  content: counter(faq, decimal-leading-zero) / "";
+  flex: none;
+  align-self: flex-start;
+  width: calc(var(--faq-n) - 20px);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+  /* the height of the question's first line, so the number sits beside it when a question wraps */
+  line-height: calc(1.08rem * 1.6);
+  color: var(--dim);
+}
+.faq details[open] summary::before { color: var(--accent); }
 .faq summary::after {
   content: "";
   flex: none;
+  margin-left: auto;
   width: 11px; height: 11px;
   border-right: 2px solid var(--muted);
   border-bottom: 2px solid var(--muted);
@@ -1109,11 +1137,30 @@ input[type="range"]::-moz-range-thumb {
   transition: transform 0.2s;
 }
 .faq details[open] summary::after { transform: rotate(-135deg) translate(-2px, -2px); border-color: var(--accent); }
-.faq details p { padding: 0 24px 24px; max-width: 68ch; }
+.faq details p { padding: 0 24px 24px calc(24px + var(--faq-n)); max-width: calc(68ch + var(--faq-n)); }
+/* The first sentence of each answer is the answer; the rest is the detail. */
+.faq details p strong { color: var(--text); font-weight: 500; }
+.faq a:not(.ref) { color: var(--text); text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.faq a:not(.ref):hover { color: var(--accent); }
+.faq__after {
+  margin-top: 6px;
+  padding: 18px 24px 18px calc(24px + var(--faq-n));
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+}
 
 @media (max-width: 940px) {
   .faq-layout { grid-template-columns: 1fr; }
   .faq-layout > header { position: static; }
+}
+/* In a short window the pinned heading and its button would not fit, so they scroll normally. */
+@media (max-height: 33em) {
+  .faq-layout > header { position: static; }
+}
+/* On a phone the numbers go, so the questions keep the full width. */
+@media (max-width: 30em) {
+  .faq { --faq-n: 0px; }
+  .faq summary::before { display: none; }
 }
 
 /* ---------- Contact ---------- */
@@ -1282,6 +1329,10 @@ input[type="range"]::-moz-range-thumb {
   .panel + .panel { margin-top: 20px; }
   /* A page printed straight after loading would catch the first panel mid fade-in. */
   .panel { animation: none !important; }
+  /* Brighter text is the faintest on white paper: print it like the text around it. */
+  .faq details p strong,
+  .faq em,
+  .faq a:not(.ref) { color: inherit; }
 }
 
 /* ---------- Windows high-contrast mode ---------- */
