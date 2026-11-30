@@ -1079,25 +1079,40 @@ input[type="range"]::-moz-range-thumb {
   gap: 18px;
   justify-items: start;
 }
-.faq { display: grid; gap: 10px; }
+.faq {
+  display: grid;
+  gap: 10px;
+  /* Room taken by the question number, so each answer lines up under its question. */
+  --faq-n: 2.5rem;
+}
 .faq details {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--panel);
   transition: border-color 0.2s;
 }
-.faq details[open] { border-color: var(--line-strong); }
+.faq details[open],
+.faq details:hover { border-color: var(--line-strong); }
 .faq summary {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 20px;
   padding: 22px 24px;
   font-weight: 600;
   font-size: 1.08rem;
   cursor: pointer;
   list-style: none;
 }
+.faq__n {
+  flex: none;
+  width: var(--faq-n);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--dim);
+}
+.faq details[open] .faq__n { color: var(--accent); }
+/* The question takes the remaining width, which pushes the arrow to the right-hand edge. */
+.faq__q { flex: 1; min-width: 0; margin-right: 20px; }
 .faq summary::-webkit-details-marker { display: none; }
 .faq summary::after {
   content: "";
@@ -1109,11 +1124,26 @@ input[type="range"]::-moz-range-thumb {
   transition: transform 0.2s;
 }
 .faq details[open] summary::after { transform: rotate(-135deg) translate(-2px, -2px); border-color: var(--accent); }
-.faq details p { padding: 0 24px 24px; max-width: 68ch; }
+.faq details p { padding: 0 24px 24px calc(24px + var(--faq-n)); max-width: calc(68ch + var(--faq-n)); }
+/* The first sentence of each answer is the answer; the rest is the detail. */
+.faq details p strong { color: var(--text); font-weight: 600; }
+.faq a:not(.ref) { color: var(--text); text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.faq a:not(.ref):hover { color: var(--accent); }
+.faq__after {
+  margin-top: 6px;
+  padding: 18px 24px 18px calc(24px + var(--faq-n));
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+}
 
 @media (max-width: 940px) {
   .faq-layout { grid-template-columns: 1fr; }
   .faq-layout > header { position: static; }
+}
+/* On a phone the numbers go, so the questions keep the full width. */
+@media (max-width: 30em) {
+  .faq { --faq-n: 0px; }
+  .faq__n { display: none; }
 }
 
 /* ---------- Contact ---------- */
