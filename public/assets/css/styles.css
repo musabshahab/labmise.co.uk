@@ -1154,7 +1154,7 @@ input[type="range"]::-moz-range-thumb {
   .faq-layout > header { position: static; }
 }
 /* In a short window the pinned heading and its button would not fit, so they scroll normally. */
-@media (max-height: 30em) {
+@media (max-height: 33em) {
   .faq-layout > header { position: static; }
 }
 /* On a phone the numbers go, so the questions keep the full width. */
@@ -1331,6 +1331,7 @@ input[type="range"]::-moz-range-thumb {
   .panel { animation: none !important; }
   /* Brighter text is the faintest on white paper: print it like the text around it. */
   .faq details p strong,
+  .faq em,
   .faq a:not(.ref) { color: inherit; }
 }
 
